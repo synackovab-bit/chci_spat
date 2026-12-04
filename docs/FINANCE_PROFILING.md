@@ -106,7 +106,7 @@ timesheets (`hours`). Implemented in `spark_jobs/silver/transform_invoices_expen
 Discarded copies are counted in `_duplicate_count`, not quarantined (SILVER_PLAN: valid +
 quarantined = deduplicated input).
 
-Original discussion:
+Original discussion (kept for the record; superseded by the decision above):
 
 Simon confirmed Bronze **does not keep a row-order field**. "Keep the first copy" therefore cannot be derived from Bronze, and Delta/Spark gives no ordering guarantee on read. Within a duplicate group, `_batch_date`, `_source_file`, department, category, currency and date are identical, so only `amount` differs. Options:
 
@@ -114,4 +114,5 @@ Simon confirmed Bronze **does not keep a row-order field**. "Keep the first copy
 2. **Read the expenses CSV in Silver for ordering.** Rejected: it breaks the Bronze -> Silver layering.
 3. **Deterministic fallback on Bronze columns** (e.g. keep the lowest `amount` per `exp_id`). Reproducible, but it is not "first copy" and has no support in the data. It would change the amounts that reach the Gold marts.
 
-Until this is settled, the dedupe in `silver_expenses` is not implemented. The choice affects the amounts of 4,620 `exp_id`s; the 4,383 exact repeats are unaffected.
+The choice affects the amounts of 4,620 `exp_id`s; the 4,383 exact repeats are unaffected. Option 3
+was chosen once the profiling showed it matches "first copy" in every group.

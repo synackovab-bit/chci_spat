@@ -37,9 +37,9 @@ targets are unchanged; only the number of removed duplicates differs:
 | silver_employees_scd2 | Simon | no overlaps, one current version per employee | 1,204 rows / 1,200 emp / 1,200 current | identical | ✅ ² |
 | silver_timesheets | Simon | 26,709 valid | 26,709 valid + 6,342 quarantined | identical | ✅ ² |
 | silver_projects | Simon | 800 | | | ⏳ |
-| silver_fx_rates_daily | Eliška | 84 rows, 0 NULL rates | | | ⏳ |
-| silver_invoices | Eliška | 4,402 valid + 43 quarantined; 450 credit notes; 441 EU `issued_at` + 270 EU `paid_at` parsed; 1,335 unpaid ¹ | | | ⏳ |
-| silver_expenses | Eliška | 6,552 | | | ⏳ |
+| silver_fx_rates_daily | Eliška | 84 rows, 0 NULL rates | 84 rows (14 days × 6 pairs), 0 NULL | identical | ✅ ³ |
+| silver_invoices | Eliška | 4,402 valid + 43 quarantined; 450 credit notes; 441 EU `issued_at` + 270 EU `paid_at` parsed; 1,335 unpaid ¹ | 4,402 + 43; 450 credit notes; 441 + 270 EU; 1,335 unpaid | identical | ✅ ³ |
+| silver_expenses | Eliška | 6,552 | 6,552 valid + 0 quarantined | identical | ✅ ³ |
 | silver_crm_events | Anna | 42,507; VIP_CORP_001 19,151 (45.05 %) | | | ⏳ |
 | silver_survey_responses | David | 746 | | | ⏳ |
 | silver_survey_answers | David | 18 out-of-range quarantined; 40 blank comments flagged | | | ⏳ |
@@ -57,3 +57,12 @@ duplicate `ts_id` among valid rows). Quarantine reasons (a row can have several)
 3,331, `hours_over_24` 1,738, `hours_non_positive` 1,619; no `work_after_termination` or unknown-employee
 rows in days 1–14. SANITY_CHECKS' ~29,771 is lower-quality guidance: the downloaded data has more
 anomalies than the doc lists (1,742 / 908 / 876), just as it has more duplicates.
+
+³ **Silver Finance verified 2026-12-04** (`main` @ `7d9875b`). Bronze loaded once for days 1–14, then
+`silver_clients` → `silver_projects` → `silver_fx_rates_daily` → `silver_invoices`/`silver_expenses`
+run per day in date order, 14 days × 2 passes; all counts identical between passes. All Finance
+`ERROR` checks passed (no DQ gate failures). FX: every calendar day present, weekends filled by LOCF.
+Invoices: all 43 quarantined rows have the single reason `orphan_project_id`; 0 NULL `amount_eur`,
+no duplicate `inv_id`. Expenses: 7,191 raw rows → 6,552 distinct `exp_id`, 0 quarantined, 0 NULL
+`amount_eur`. Expected `WARN`s only: `quarantine_orphan_project_id` on all 14 days (1–7 orphans/day)
+and `duplicate_rate` on 2026-01-06 (70 duplicate expense rows, above the 10 % threshold).
