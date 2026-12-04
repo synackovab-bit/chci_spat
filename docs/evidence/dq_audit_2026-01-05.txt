@@ -1,0 +1,105 @@
+rows: 99
++---------------------------------+----------+------+-----------------------+------------------------------------------+--------+------+------------+-----------+--------------------------+
+|run_id                           |batch_date|layer |table_name             |check_name                                |severity|status|failed_count|total_count|checked_at                |
++---------------------------------+----------+------+-----------------------+------------------------------------------+--------+------+------------+-----------+--------------------------+
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_timesheets      |not_null_emp_id                           |ERROR   |PASS  |0           |2566       |2026-12-04 10:42:37.072695|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_timesheets      |not_null_project_id                       |ERROR   |PASS  |0           |2566       |2026-12-04 10:42:39.303878|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_timesheets      |unique_ts_id                              |ERROR   |PASS  |0           |2566       |2026-12-04 10:42:41.837096|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_timesheets      |quarantine_ratio                          |WARN    |WARN  |645         |3211       |2026-12-04 10:42:47.869707|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_invoices        |expected_schema                           |ERROR   |PASS  |0           |9          |2026-12-04 10:42:49.789107|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_invoices        |non_empty_partition                       |ERROR   |PASS  |0           |401        |2026-12-04 10:42:53.037209|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_invoices        |not_null_inv_id                           |ERROR   |PASS  |0           |401        |2026-12-04 10:42:55.150403|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_invoices        |not_null_project_id                       |ERROR   |PASS  |0           |401        |2026-12-04 10:42:57.21435 |
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_invoices        |not_null_issued_date                      |ERROR   |PASS  |0           |401        |2026-12-04 10:42:59.423415|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_invoices        |unique_inv_id                             |ERROR   |PASS  |0           |401        |2026-12-04 10:43:01.699266|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_invoices        |zero_null_amount_eur                      |ERROR   |PASS  |0           |401        |2026-12-04 10:43:03.46258 |
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_invoices        |zero_null_net_amount_eur                  |ERROR   |PASS  |0           |401        |2026-12-04 10:43:05.145157|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_invoices        |quarantine_ratio                          |WARN    |PASS  |0           |403        |2026-12-04 10:43:09.169407|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_expenses        |expected_schema                           |ERROR   |PASS  |0           |7          |2026-12-04 10:43:09.554858|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_expenses        |non_empty_partition                       |ERROR   |PASS  |0           |587        |2026-12-04 10:43:12.058693|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_expenses        |not_null_exp_id                           |ERROR   |PASS  |0           |587        |2026-12-04 10:43:13.944452|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_expenses        |unique_exp_id                             |ERROR   |PASS  |0           |587        |2026-12-04 10:43:15.973809|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_expenses        |zero_null_amount_eur                      |ERROR   |PASS  |0           |587        |2026-12-04 10:43:17.517915|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_expenses        |quarantine_ratio                          |WARN    |PASS  |0           |587        |2026-12-04 10:43:20.682294|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_crm_events      |expected_schema                           |ERROR   |PASS  |0           |4          |2026-12-04 10:43:21.280178|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_crm_events      |non_empty_partition                       |ERROR   |PASS  |0           |2985       |2026-12-04 10:43:23.976469|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_crm_events      |not_null_event_id                         |ERROR   |PASS  |0           |2985       |2026-12-04 10:43:25.890119|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_crm_events      |not_null_client_id                        |ERROR   |PASS  |0           |2985       |2026-12-04 10:43:27.515198|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_crm_events      |unique_event_id                           |ERROR   |PASS  |0           |2985       |2026-12-04 10:43:29.402551|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_crm_events      |quarantine_ratio                          |WARN    |PASS  |0           |2985       |2026-12-04 10:43:32.723716|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_survey_responses|table_exists                              |ERROR   |PASS  |0           |0          |2026-12-04 10:43:32.731748|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_survey_answers  |table_exists                              |ERROR   |PASS  |0           |0          |2026-12-04 10:43:32.737816|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_clients         |expected_schema                           |ERROR   |PASS  |0           |3          |2026-12-04 10:41:17.458543|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_clients         |non_empty_partition                       |ERROR   |PASS  |0           |300        |2026-12-04 10:41:33.402102|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_clients         |not_null_client_id                        |ERROR   |PASS  |0           |300        |2026-12-04 10:41:36.489666|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_clients         |unique_client_id                          |ERROR   |PASS  |0           |300        |2026-12-04 10:41:42.804424|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_clients         |quarantine_ratio                          |WARN    |PASS  |0           |300        |2026-12-04 10:41:48.184632|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_projects        |expected_schema                           |ERROR   |PASS  |0           |4          |2026-12-04 10:41:48.705736|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_projects        |non_empty_partition                       |ERROR   |PASS  |0           |800        |2026-12-04 10:41:51.027146|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_projects        |not_null_project_id                       |ERROR   |PASS  |0           |800        |2026-12-04 10:41:52.919756|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_projects        |not_null_client_id                        |ERROR   |PASS  |0           |800        |2026-12-04 10:41:54.707331|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_projects        |unique_project_id                         |ERROR   |PASS  |0           |800        |2026-12-04 10:41:57.233132|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_employees_scd2  |expected_schema                           |ERROR   |PASS  |0           |8          |2026-12-04 10:41:57.640005|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_employees_scd2  |non_empty_partition                       |ERROR   |PASS  |0           |1203       |2026-12-04 10:41:59.906599|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_employees_scd2  |not_null_emp_id                           |ERROR   |PASS  |0           |1203       |2026-12-04 10:42:01.351743|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_employees_scd2  |not_null_valid_from                       |ERROR   |PASS  |0           |1203       |2026-12-04 10:42:02.948929|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_employees_scd2  |unique_emp_id_valid_from                  |ERROR   |PASS  |0           |1203       |2026-12-04 10:42:05.950559|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_employees_scd2  |scd2_no_overlaps                          |ERROR   |PASS  |0           |1203       |2026-12-04 10:42:08.040372|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_fx_rates_daily  |expected_schema                           |ERROR   |PASS  |0           |4          |2026-12-04 10:42:08.410984|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_fx_rates_daily  |non_empty_partition                       |ERROR   |PASS  |0           |6          |2026-12-04 10:42:11.819497|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_fx_rates_daily  |not_null_rate_date                        |ERROR   |PASS  |0           |6          |2026-12-04 10:42:14.456188|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_fx_rates_daily  |not_null_currency_from                    |ERROR   |PASS  |0           |6          |2026-12-04 10:42:17.247579|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_fx_rates_daily  |not_null_currency_to                      |ERROR   |PASS  |0           |6          |2026-12-04 10:42:19.729703|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_fx_rates_daily  |not_null_rate                             |ERROR   |PASS  |0           |6          |2026-12-04 10:42:24.440315|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_fx_rates_daily  |unique_rate_date_currency_from_currency_to|ERROR   |PASS  |0           |6          |2026-12-04 10:42:27.62326 |
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_timesheets      |expected_schema                           |ERROR   |PASS  |0           |5          |2026-12-04 10:42:27.97868 |
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_timesheets      |non_empty_partition                       |ERROR   |PASS  |0           |2566       |2026-12-04 10:42:31.564047|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|silver|silver_timesheets      |not_null_ts_id                            |ERROR   |PASS  |0           |2566       |2026-12-04 10:42:33.812302|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|timesheets             |not_null__ingested_at                     |ERROR   |PASS  |0           |3492       |2026-12-04 10:30:39.579842|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|timesheets             |not_null__source_file                     |ERROR   |PASS  |0           |3492       |2026-12-04 10:30:41.267723|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|fx_rates               |expected_schema                           |ERROR   |PASS  |0           |7          |2026-12-04 10:30:41.748364|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|fx_rates               |non_empty_partition                       |ERROR   |PASS  |0           |6          |2026-12-04 10:30:44.476012|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|fx_rates               |valid__batch_date                         |ERROR   |PASS  |0           |6          |2026-12-04 10:30:46.032665|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|fx_rates               |not_null__ingested_at                     |ERROR   |PASS  |0           |6          |2026-12-04 10:30:47.784847|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|fx_rates               |not_null__source_file                     |ERROR   |PASS  |0           |6          |2026-12-04 10:30:49.545923|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|invoices               |expected_schema                           |ERROR   |PASS  |0           |10         |2026-12-04 10:30:49.965349|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|invoices               |non_empty_partition                       |ERROR   |PASS  |0           |403        |2026-12-04 10:30:52.499275|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|invoices               |valid__batch_date                         |ERROR   |PASS  |0           |403        |2026-12-04 10:30:53.888806|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|invoices               |not_null__ingested_at                     |ERROR   |PASS  |0           |403        |2026-12-04 10:30:55.699324|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|invoices               |not_null__source_file                     |ERROR   |PASS  |0           |403        |2026-12-04 10:30:57.263298|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|expenses               |expected_schema                           |ERROR   |PASS  |0           |9          |2026-12-04 10:30:57.651553|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|expenses               |non_empty_partition                       |ERROR   |PASS  |0           |647        |2026-12-04 10:31:00.059412|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|expenses               |valid__batch_date                         |ERROR   |PASS  |0           |647        |2026-12-04 10:31:01.597164|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|expenses               |not_null__ingested_at                     |ERROR   |PASS  |0           |647        |2026-12-04 10:31:03.576045|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|expenses               |not_null__source_file                     |ERROR   |PASS  |0           |647        |2026-12-04 10:31:05.087595|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|crm_events             |expected_schema                           |ERROR   |PASS  |0           |8          |2026-12-04 10:31:05.548022|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|crm_events             |non_empty_partition                       |ERROR   |PASS  |0           |2985       |2026-12-04 10:31:07.926492|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|crm_events             |valid__batch_date                         |ERROR   |PASS  |0           |2985       |2026-12-04 10:31:09.833082|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|crm_events             |not_null__ingested_at                     |ERROR   |PASS  |0           |2985       |2026-12-04 10:31:11.626992|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|crm_events             |not_null__source_file                     |ERROR   |PASS  |0           |2985       |2026-12-04 10:31:13.371305|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|employee_surveys       |table_exists                              |ERROR   |PASS  |0           |0          |2026-12-04 10:31:13.387527|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|clients                |expected_schema                           |ERROR   |PASS  |0           |6          |2026-12-04 10:29:37.474607|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|clients                |non_empty_partition                       |ERROR   |PASS  |0           |300        |2026-12-04 10:29:54.382005|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|clients                |valid__batch_date                         |ERROR   |PASS  |0           |300        |2026-12-04 10:29:57.058268|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|clients                |not_null__ingested_at                     |ERROR   |PASS  |0           |300        |2026-12-04 10:29:59.364549|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|clients                |not_null__source_file                     |ERROR   |PASS  |0           |300        |2026-12-04 10:30:01.319486|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|projects               |expected_schema                           |ERROR   |PASS  |0           |7          |2026-12-04 10:30:01.834337|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|projects               |non_empty_partition                       |ERROR   |PASS  |0           |800        |2026-12-04 10:30:04.915206|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|projects               |valid__batch_date                         |ERROR   |PASS  |0           |800        |2026-12-04 10:30:07.087624|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|projects               |not_null__ingested_at                     |ERROR   |PASS  |0           |800        |2026-12-04 10:30:09.133843|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|projects               |not_null__source_file                     |ERROR   |PASS  |0           |800        |2026-12-04 10:30:10.851394|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|survey_questions       |expected_schema                           |ERROR   |PASS  |0           |8          |2026-12-04 10:30:12.035207|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|survey_questions       |non_empty_partition                       |ERROR   |PASS  |0           |10         |2026-12-04 10:30:14.852623|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|survey_questions       |valid__batch_date                         |ERROR   |PASS  |0           |10         |2026-12-04 10:30:16.918529|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|survey_questions       |not_null__ingested_at                     |ERROR   |PASS  |0           |10         |2026-12-04 10:30:18.357601|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|survey_questions       |not_null__source_file                     |ERROR   |PASS  |0           |10         |2026-12-04 10:30:19.747995|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|employees              |expected_schema                           |ERROR   |PASS  |0           |18         |2026-12-04 10:30:20.155131|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|employees              |non_empty_partition                       |ERROR   |PASS  |0           |1200       |2026-12-04 10:30:25.53381 |
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|employees              |valid__batch_date                         |ERROR   |PASS  |0           |1200       |2026-12-04 10:30:27.798612|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|employees              |not_null__ingested_at                     |ERROR   |PASS  |0           |1200       |2026-12-04 10:30:30.00859 |
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|employees              |not_null__source_file                     |ERROR   |PASS  |0           |1200       |2026-12-04 10:30:32.315162|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|timesheets             |expected_schema                           |ERROR   |PASS  |0           |8          |2026-12-04 10:30:32.896139|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|timesheets             |non_empty_partition                       |ERROR   |PASS  |0           |3492       |2026-12-04 10:30:35.897267|
+|manual__2026-01-05T00:00:00+00:00|2026-01-05|bronze|timesheets             |valid__batch_date                         |ERROR   |PASS  |0           |3492       |2026-12-04 10:30:37.523244|
++---------------------------------+----------+------+-----------------------+------------------------------------------+--------+------+------------+-----------+--------------------------+
+
