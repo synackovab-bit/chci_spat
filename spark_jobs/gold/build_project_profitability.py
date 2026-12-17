@@ -6,7 +6,8 @@ Metrics (definitions: `docs/SANITY_CHECKS.md` §2):
 - `billable_hours`: sum of `hours` of valid timesheets (Silver only keeps rows with a project).
 - `labor_cost_eur`: sum of `hours * hourly_rate_eur`, where the rate is the employee's SCD2
   version valid on `work_date`. Simon's SCD2 uses half-open intervals, so the join is
-  `work_date >= valid_from AND work_date < valid_to`.
+  `work_date >= valid_from AND work_date < valid_to`. Computed in exact decimals and rounded
+  once, so the result does not depend on the order Spark adds rows in.
 - `invoiced_revenue_eur` (positive invoices), `credit_notes_eur` (negative, credit notes),
   `net_revenue_eur` = their sum. Invoices are placed in the month of `issued_date`.
 - `gross_margin_eur` = net revenue - labor cost. `gross_margin_pct` = margin / net revenue * 100,
@@ -30,6 +31,8 @@ from pyspark.sql import functions as F
 from spark_jobs.common.spark_session import get_lakehouse_root, get_spark_session, join_path
 
 TABLE_NAME = "gold_project_profitability"
+EXACT_HOURS = "decimal(10,2)"  # timesheet hours are in quarter hours
+EXACT_RATE = "decimal(16,6)"  # some hourly rates have more than 2 decimals
 GRAIN = ("project_id", "year_month")
 OUTPUT_COLUMNS = (
     "project_id",
@@ -77,7 +80,17 @@ def labor_by_project_month(timesheets: DataFrame, scd2: DataFrame) -> DataFrame:
         _year_month("ts.work_date").alias("year_month"),
     ).agg(
         F.sum("ts.hours").alias("billable_hours"),
-        F.sum(F.col("ts.hours") * F.col("emp.hourly_rate_eur")).alias("labor_cost_eur"),
+        # Exact decimal arithmetic: thousands of hours x rate products end in exactly half a cent,
+        # so a floating-point sum would round up or down depending on the (non-deterministic)
+        # order Spark adds rows in, and a re-run could differ by a few cents.
+        F.round(
+            F.sum(
+                F.col("ts.hours").cast(EXACT_HOURS) * F.col("emp.hourly_rate_eur").cast(EXACT_RATE)
+            ),
+            2,
+        )
+        .cast("double")
+        .alias("labor_cost_eur"),
         F.sum(F.when(F.col("emp.hourly_rate_eur").isNull(), F.col("ts.hours"))).alias(
             "unrated_hours"
         ),

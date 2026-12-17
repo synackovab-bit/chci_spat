@@ -128,3 +128,19 @@ def test_run_is_idempotent_and_respects_as_of_date(spark, frames, tmp_path: Path
     assert out.count() == 2  # P1 and P2 in January; Feb/Mar data is after the as-of date
     assert {r["_run_id"] for r in out.collect()} == {"r2"}
     assert out.groupBy("project_id", "year_month").count().filter("count > 1").count() == 0
+
+
+def test_labor_cost_is_exact_decimal(spark: SparkSession):
+    # 1 h x EUR 1.005 is exactly half a cent over EUR 1.00. In floating point 1.005 is
+    # 1.00499999..., which would round down; the decimal sum rounds half-up to 1.01 every time,
+    # whatever order Spark adds the rows in.
+    timesheets = spark.createDataFrame(
+        [("E1", "P1", date(2026, 1, 5), 1.0)],
+        "emp_id string, project_id string, work_date date, hours double",
+    )
+    scd2 = spark.createDataFrame(
+        [("E1", date(2026, 1, 1), OPEN_END, 1.005)],
+        "emp_id string, valid_from date, valid_to date, hourly_rate_eur double",
+    )
+    row = gpp.labor_by_project_month(timesheets, scd2).collect()[0]
+    assert row["labor_cost_eur"] == 1.01
