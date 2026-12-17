@@ -131,13 +131,6 @@ order (`max_active_runs=1` in `dags/medallion_daily_dag.py`), and two runs never
 
 ## 3. SCD Type 2 Design (`silver_employees_scd2`)
 
-<!-- TODO: Document your SCD Type 2 design in detail:
-1. Interval convention: Closed `[valid_from, valid_to]` vs. Half-open `[valid_from, valid_to)` and what sentinel value (e.g. `9999-12-31` or `NULL`) is used for `is_current = true`.
-2. Tracked attributes (`department`, `role`, `hourly_rate_eur`, `is_active`, `termination_date`, `churn_type`).
-3. How consecutive snapshots without attribute changes are collapsed or skipped.
-4. Exact point-in-time join predicate used in `gold_project_profitability` when joining `silver_timesheets` on `work_date`.
--->
-
 Job: `spark_jobs/silver/transform_employees_scd2.py` → `lakehouse/silver/silver_employees_scd2`.
 
 - **Interval Convention:** Half-open `[valid_from, valid_to)`. `valid_to` of a version equals `valid_from` of the next version of the same employee, so intervals are contiguous with no gaps and no overlaps.
@@ -217,31 +210,55 @@ a `batch_date` keeps the same copy. Deduplication runs within one `_batch_date` 
   - **Alternative distributed mitigation (`--skew-strategy salted`):** Salts `client_id` with `pmod(monotonically_increasing_id(), 16)` on `crm_events` and explodes `silver_clients` across `0..15` (`SALT_BUCKETS = 16`), splitting `VIP_CORP_001` evenly across 16 join partitions when dimension broadcast is not feasible.
   - **Baseline for comparison (`--skew-strategy baseline`):** Sets `spark.sql.autoBroadcastJoinThreshold = -1`, disables AQE (`spark.sql.adaptive.enabled = false`, `spark.sql.adaptive.skewJoin.enabled = false`), and forces a Sort-Merge Join (`hint("merge")`).
 
-<!-- TODO: After running Days 1-14 in Docker (`docs/evidence/README.md`), replace the pending cells below with observed Spark History Server metrics (`http://localhost:18080`) and screenshot links. -->
+**Measurement (2026-12-17).** Both strategies ran on the Docker cluster (1 worker, 2 cores,
+`spark.sql.shuffle.partitions = 8`) for days 1–14 (42,507 events), one Spark application each, on a
+separate copy of the inputs (`lakehouse/_skew_eval`): `crm-skew-baseline` (`app-20261217123221-0028`) and
+`crm-skew-broadcast` (`app-20261217123702-0030`) in the History Server. Metrics come from its REST API
+(`/stages/<id>/<attempt>/taskSummary`) for the stage that performs the join each day: the sort-merge join
+stage in the baseline, and the stage that reads the deduplicated events and broadcast-joins them in the
+optimized run. The table shows the median over the 14 daily stages.
 
 ### Before vs. After Skew Mitigation Metrics
 
 | Metric | Unoptimized (Skewed Shuffle Join) | Optimized (`broadcast`) |
 | :--- | :---: | :---: |
 | **Strategy / Config** | Sort-Merge Join (`autoBroadcastJoinThreshold=-1`, AQE off) | Broadcast Hash Join (`F.broadcast(silver_clients)`) |
-| **Stage Duration** | <!-- TODO: capture from Spark UI --> | <!-- TODO: capture from Spark UI --> |
-| **Max Task Duration vs. Median** | <!-- TODO: capture from Spark UI --> | <!-- TODO: capture from Spark UI --> |
-| **Max Shuffle Read Size per Task** | <!-- TODO: capture from Spark UI --> | <!-- TODO: capture from Spark UI --> |
-| **Spill (Memory / Disk)** | <!-- TODO: capture from Spark UI --> | <!-- TODO: capture from Spark UI --> |
+| **Stage Duration** (join stage, median day) | 736 ms (12.5 s over 14 days) | 217 ms (3.8 s over 14 days) |
+| **Max Task Duration vs. Median** | 200 ms vs. 145 ms; the max task holds **1,607 records vs. 246** (6.5×) | 97 ms vs. 33 ms (per-task startup cost); 412 records vs. 382 (1.08×) |
+| **Max Shuffle Read Size per Task** | **221.6 KB vs. 34.9 KB median (6.3×)**: the `VIP_CORP_001` partition | 25.0 KB vs. 23.3 KB (1.07×); events are shuffled only by `event_id` for the dedup |
+| **Spill (Memory / Disk)** | 0 B / 0 B | 0 B / 0 B |
+| **Shuffle stages per day** | 4 (dedup + both join sides + sort) | 1 (dedup only) |
+
+**Reading the numbers.** In the baseline, the sort-merge join hash-partitions the events by `client_id`, so
+all `VIP_CORP_001` events (45 % of the day) land in one of the 8 tasks. That task reads 6.3× the median
+shuffle data and does 6.5× the work. With the broadcast, `silver_clients` (300 rows) is copied to every
+executor and the events are never shuffled by `client_id`, so the tasks stay balanced (1.08×), three
+shuffle stages per day disappear, and the join stage is 3.4× faster even though this run shared the
+cluster with another job. At ~3,000 events per day the absolute times are small and dominated by task
+startup, and nothing spills. The skew shows in the per-task records and bytes, and at production volume
+the VIP task's time would grow with that 6.5× share. The whole-application times (275 s vs. 539 s) are
+not comparable: the broadcast run shared the 2 cores with Silver jobs for other dates.
 
 ### Spark UI Screenshots
 
-- **Baseline (Skewed):** `docs/evidence/crm_skew_baseline_stage.png` *(pending capture during Docker run)*
-- **Optimized:** `docs/evidence/crm_skew_optimized_stage.png` *(pending capture during Docker run)*
+Day 2026-01-14 in the History Server (`http://localhost:18080`), stage page → *Summary Metrics for
+Completed Tasks*:
+
+- **Baseline (Skewed):** `docs/evidence/crm_skew_baseline_stage.png`, stage 1482 of
+  `app-20261217123221-0028` (median 263 / max 1,675 records per task)
+- **Optimized:** `docs/evidence/crm_skew_optimized_stage.png`, stage 1706 of
+  `app-20261217123702-0030` (median 405 / max 426 records per task)
 
 ---
 
 ## 6. Data Quality & Quarantine Architecture
 
-<!-- TODO: List all Hard (`severity = ERROR`) and Soft (`severity = WARN`) checks implemented across Bronze, Silver, and Gold, along with quarantine routing rules and threshold justifications. -->
-
 | Layer | Table | Check Name | Severity | Rule / Threshold | Action on Failure |
 | :--- | :--- | :--- | :---: | :--- | :--- |
+| Bronze | All 10 tables | `table_exists` | `ERROR` | Delta table exists; `employee_surveys` may be missing (wave days only) and `fx_rates` on weekends | Fail task |
+| Bronze | All 10 tables | `expected_schema` | `ERROR` | Raw columns plus `_batch_date`, `_ingested_at`, `_source_file` present | Fail task |
+| Bronze | Daily tables (7) | `non_empty_partition` | `ERROR` | The `_batch_date` partition has rows; `fx_rates` may be empty on weekends, `employee_surveys` is not checked (wave days only) | Fail task |
+| Bronze | All 10 tables | `valid__batch_date`, `not_null__ingested_at`, `not_null__source_file` | `ERROR` | Every row of the partition carries the run's `_batch_date` and non-NULL ingestion metadata | Fail task |
 | Silver | `silver_clients` | `not_null_client_id` | `ERROR` | `client_id IS NOT NULL` (Reference sample) | Fail task |
 | Silver | `silver_employees_scd2` | `not_null_emp_id`, `not_null_valid_from` | `ERROR` | Keys are never NULL | Fail task |
 | Silver | `silver_employees_scd2` | `unique_emp_id_valid_from` | `ERROR` | `(emp_id, valid_from)` unique | Fail task |
