@@ -1,9 +1,8 @@
-"""Parameterized daily Medallion Lakehouse DAG skeleton.
+"""Parameterized daily Medallion Lakehouse DAG.
 
-Reference pipeline (`clients` Bronze -> Silver) is wired end-to-end.
-Remaining domain tasks, DQ gates, Gold marts, and reporting refresh are
-scaffolded as `EmptyOperator` TODO placeholders matching the dependency graph
-in `docs/STUDENT_ASSIGNMENT.md` (Section 4.4).
+Landing check -> Bronze ingestion -> Bronze DQ gate -> Silver transforms -> Silver DQ gate ->
+Gold marts -> Gold DQ gate -> reporting check, every job run with `spark-submit` for `{{ ds }}`
+(dependency graph: `docs/STUDENT_ASSIGNMENT.md` Section 4.4, `docs/architecture.md` §7).
 """
 
 from __future__ import annotations
@@ -13,7 +12,6 @@ from datetime import datetime, timedelta
 
 from airflow import DAG
 from airflow.operators.bash import BashOperator
-from airflow.operators.empty import EmptyOperator
 from airflow.utils.task_group import TaskGroup
 
 logger = logging.getLogger(__name__)
@@ -200,20 +198,49 @@ with DAG(
     )
 
     with TaskGroup(group_id="gold_marts") as gold_marts:
-        # TODO: Replace placeholders with parallel Gold mart PySpark tasks.
-        gold_project_profitability_todo = EmptyOperator(task_id="gold_project_profitability_todo")
-        gold_department_finance_todo = EmptyOperator(task_id="gold_department_finance_todo")
-        gold_client_engagement_todo = EmptyOperator(task_id="gold_client_engagement_todo")
-        gold_hr_enps_analytics_todo = EmptyOperator(task_id="gold_hr_enps_analytics_todo")
-        gold_employee_churn_features_todo = EmptyOperator(
-            task_id="gold_employee_churn_features_todo"
-        )
+        # Each mart is rebuilt from Silver as of {{ ds }} and overwritten; all 5 run in parallel.
+        for gold_job in (
+            "build_project_profitability",
+            "build_department_finance",
+            "build_client_engagement",
+            "build_hr_enps_analytics",
+            "build_employee_churn_features",
+        ):
+            BashOperator(
+                task_id=gold_job.removeprefix("build_"),
+                bash_command=_spark_submit_cmd(
+                    f"/opt/workspace/spark_jobs/gold/{gold_job}.py", include_run_id=True
+                ),
+            )
 
-    # TODO: Wire Gold DQ gate validating Gold mart schemas, primary keys & KPI sanity bounds.
-    dq_gold_gate = EmptyOperator(task_id="dq_gold_gate")
+    dq_gold_gate = BashOperator(
+        task_id="dq_gold_gate",
+        bash_command=_spark_submit_cmd("/opt/workspace/dq/gold_gate.py", include_run_id=True),
+    )
 
-    # TODO: Implement reporting cache/view refresh or verification check if applicable.
-    refresh_reporting_layer = EmptyOperator(task_id="refresh_reporting_layer")
+    # The dashboard reads the Delta tables directly (DuckDB delta_scan), so "refreshing" it means
+    # checking that every table it reads exists. The churn table only exists from its snapshot.
+    refresh_reporting_layer = BashOperator(
+        task_id="refresh_reporting_layer",
+        bash_command=(
+            'ROOT="${LAKEHOUSE_ROOT:-/opt/workspace/lakehouse}"\n'
+            'case "$ROOT" in\n'
+            "  s3a://*|s3://*)\n"
+            '    echo "Remote lakehouse root ($ROOT); skipping local table checks."\n'
+            "    exit 0\n"
+            "    ;;\n"
+            "esac\n"
+            'tables="gold/gold_project_profitability gold/gold_department_finance '
+            'gold/gold_client_engagement gold/gold_hr_enps_analytics dq/dq_audit_results"\n'
+            'if [[ ! "{{ ds }}" < "2026-01-17" ]]; then\n'
+            '  tables="$tables gold/gold_employee_churn_features"\n'
+            "fi\n"
+            "for t in $tables; do\n"
+            '  test -d "$ROOT/$t/_delta_log" || { echo "Missing reporting table: $t"; exit 1; }\n'
+            "done\n"
+            'echo "Reporting layer ready for {{ ds }}: $tables"'
+        ),
+    )
 
     (
         sense_landing_files
